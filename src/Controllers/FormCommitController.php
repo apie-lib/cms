@@ -3,6 +3,7 @@ namespace Apie\Cms\Controllers;
 
 use Apie\Cms\Services\ResponseFactory;
 use Apie\Common\ApieFacade;
+use Apie\Common\Session\FormStateStorage;
 use Apie\Core\Actions\ActionResponse;
 use Apie\Core\Actions\ActionResponseStatus;
 use Apie\Core\BoundedContext\BoundedContextHashmap;
@@ -26,6 +27,7 @@ class FormCommitController
         private readonly ApplicationConfiguration $applicationConfiguration,
         private readonly BoundedContextHashmap $boundedContextHashmap,
         private readonly ResponseFactory $responseFactory,
+        private readonly FormStateStorage $formStateStorage = new FormStateStorage(),
     ) {
     }
 
@@ -40,10 +42,10 @@ class FormCommitController
     /**
      * Creates redirect response and stores a few things in the session. It redirects to the most sensible layout.
      * If the action gave an error:
-     * - store validation errors and the filled in values in the session
+     * - store validation errors and the filled in values for this form in the session
      * - redirect to the same uri again.
      * If the action succeeded:
-     * - remove values in the session
+     * - remove the values of this form in the session
      * - redirect to if applicable:
      *   - resource/<resource>/<id>
      *   - resource/<resource>
@@ -61,11 +63,11 @@ class FormCommitController
         );
 
         $redirectUrl = (string) $request->getUri();
+        $formKey = FormStateStorage::createFormKey($redirectUrl);
         $session = $output->apieContext->getContext(SessionInterface::class);
         assert($session instanceof SessionInterface);
         if ($output->getStatusCode() < 300) {
-            $session->remove('_filled_in');
-            $session->remove('_validation_errors');
+            $this->formStateStorage->forget($session, $formKey);
             if ($output->apieContext->hasContext(ContextConstants::RESOURCE_NAME)) {
                 $class = new ReflectionClass($output->apieContext->getContext(ContextConstants::RESOURCE_NAME));
                 $redirectUrl = $configuration->getContextUrl('resource/' . $class->getShortName());
@@ -94,15 +96,10 @@ class FormCommitController
         if (isset($output->error) && $output->apieContext->hasContext(SessionInterface::class)) {
             $contents = $output->apieContext->getContext(ContextConstants::RAW_CONTENTS);
             unset($contents['_csrf']);
-            $session->set('_filled_in', $contents);
-        
-            if (
-                $output->error instanceof ValidationException
-            ) {
-                $session->set('_validation_errors', $output->error->getErrors()->toArray());
-            } else {
-                $session->set('_validation_errors', ['' => $output->error->getMessage()]);
-            }
+            $errors = $output->error instanceof ValidationException
+                ? $output->error->getErrors()->toArray()
+                : ['' => $output->error->getMessage()];
+            $this->formStateStorage->store($session, $formKey, $contents, $errors);
         }
 
         return $this->responseFactory->createRedirect($redirectUrl, $output->apieContext);

@@ -265,7 +265,8 @@ class CmsServiceProvider extends ServiceProvider
                     $app->make(\Apie\Common\ApieFacade::class),
                     $app->make(\Apie\HtmlBuilders\Configuration\ApplicationConfiguration::class),
                     $app->make(\Apie\Core\BoundedContext\BoundedContextHashmap::class),
-                    $app->make(\Apie\Cms\Services\ResponseFactory::class)
+                    $app->make(\Apie\Cms\Services\ResponseFactory::class),
+                    $app->make(\Apie\Common\Session\FormStateStorage::class)
                 );
             }
         );

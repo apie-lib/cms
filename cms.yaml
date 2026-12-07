@@ -113,6 +113,7 @@ services:
       - '@Apie\HtmlBuilders\Configuration\ApplicationConfiguration'
       - '@Apie\Core\BoundedContext\BoundedContextHashmap'
       - '@Apie\Cms\Services\ResponseFactory'
+      - '@Apie\Common\Session\FormStateStorage'
     tags: ['controller.service_arguments']
 
   Apie\Cms\Translator\GetTranslationsFromMenu:
