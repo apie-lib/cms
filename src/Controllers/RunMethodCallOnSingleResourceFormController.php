@@ -8,6 +8,7 @@ use Apie\Core\BoundedContext\BoundedContextId;
 use Apie\Core\ContextBuilders\ContextBuilderFactory;
 use Apie\Core\ContextConstants;
 use Apie\Core\IdentifierUtils;
+use Apie\Core\Translator\ValueObjects\BrowserTitle;
 use Apie\HtmlBuilders\Factories\ComponentFactory;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -47,9 +48,14 @@ class RunMethodCallOnSingleResourceFormController
         $context = $context->withContext(ContextConstants::RESOURCE, $resource);
         $layout = $this->layoutPicker->pickLayout($request);
         $component = $this->componentFactory->createFormForMethod(
-            $request->getAttribute(ContextConstants::METHOD_NAME) ? : 'Form',
+            BrowserTitle::createAction(
+                $boundedContextId = new BoundedContextId($request->getAttribute(ContextConstants::BOUNDED_CONTEXT_ID)),
+                $request->getAttribute(ContextConstants::METHOD_NAME),
+                new ReflectionClass($resource),
+                $id
+            ),
             $method,
-            new BoundedContextId($request->getAttribute(ContextConstants::BOUNDED_CONTEXT_ID)),
+            $boundedContextId,
             $context,
             $layout
         );

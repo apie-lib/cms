@@ -32,7 +32,6 @@ class CreateResourceFormController
             new ReflectionClass($request->getAttribute(ContextConstants::RESOURCE_NAME))
         );
         $component = $this->componentFactory->createFormForResourceCreation(
-            'Create ' . $class->getShortName(),
             $class,
             new BoundedContextId($request->getAttribute(ContextConstants::BOUNDED_CONTEXT_ID)),
             $context,

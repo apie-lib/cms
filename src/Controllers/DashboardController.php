@@ -5,6 +5,7 @@ use Apie\Cms\Services\ResponseFactory;
 use Apie\Core\BoundedContext\BoundedContextId;
 use Apie\Core\ContextBuilders\ContextBuilderFactory;
 use Apie\Core\ContextConstants;
+use Apie\Core\Translator\ValueObjects\BrowserTitle;
 use Apie\HtmlBuilders\Factories\ComponentFactory;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -25,7 +26,7 @@ class DashboardController
         $context = $this->contextBuilder->createFromRequest($request, [ContextConstants::CMS => true]);
         $boundedContextId = new BoundedContextId($request->getAttribute('boundedContextId'));
         $component = $this->componentFactory->createWrapLayout(
-            'Dashboard',
+            BrowserTitle::createDashboard($boundedContextId),
             $boundedContextId,
             $context,
             $this->componentFactory->createRawContents($this->dashboardContents)

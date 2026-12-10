@@ -24,6 +24,22 @@ class CmsServiceProvider extends ServiceProvider
             }
         );
         $this->registerSingleton(
+            \Apie\Cms\Translator\CmsTranslationProvider::class,
+            function ($app) {
+                return new \Apie\Cms\Translator\CmsTranslationProvider(
+                
+                );
+            }
+        );
+        \Apie\ServiceProviderGenerator\TagMap::register(
+            $this->app,
+            \Apie\Cms\Translator\CmsTranslationProvider::class,
+            array(
+              0 => 'apie.translation_collector',
+            )
+        );
+        $this->app->tag([\Apie\Cms\Translator\CmsTranslationProvider::class], 'apie.translation_collector');
+        $this->registerSingleton(
             \Apie\Cms\RouteDefinitions\CmsRouteDefinitionProvider::class,
             function ($app) {
                 return new \Apie\Cms\RouteDefinitions\CmsRouteDefinitionProvider(

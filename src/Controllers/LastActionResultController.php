@@ -5,6 +5,7 @@ use Apie\Cms\Services\ResponseFactory;
 use Apie\Core\BoundedContext\BoundedContextId;
 use Apie\Core\ContextBuilders\ContextBuilderFactory;
 use Apie\Core\ContextConstants;
+use Apie\Core\Translator\ValueObjects\BrowserTitle;
 use Apie\HtmlBuilders\Factories\ComponentFactory;
 use Apie\HtmlBuilders\Factories\FieldDisplayComponentFactory;
 use Psr\Http\Message\ResponseInterface;
@@ -30,7 +31,7 @@ class LastActionResultController
         $actionResults = $session->get('_output_results', []);
         if (array_key_exists($id, $actionResults)) {
             $component = $this->componentFactory->createWrapLayout(
-                'Action result',
+                BrowserTitle::createActionResult($boundedContextId),
                 $boundedContextId,
                 $context,
                 $this->fieldDisplayComponentFactory->createDisplayFor($actionResults[$id], $context)

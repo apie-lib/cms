@@ -9,6 +9,7 @@ use Apie\Core\BoundedContext\BoundedContextId;
 use Apie\Core\Context\ApieContext;
 use Apie\Core\ContextBuilders\ContextBuilderFactory;
 use Apie\Core\ContextConstants;
+use Apie\Core\Translator\ValueObjects\BrowserTitle;
 use Apie\Core\ValueObjects\Utils;
 use Apie\HtmlBuilders\Factories\ComponentFactory;
 use Psr\Http\Message\ResponseInterface;
@@ -44,9 +45,12 @@ class RunGlobalMethodFormController
         assert($method instanceof ReflectionMethod);
         $layout = $this->layoutPicker->pickLayout($request);
         $component = $this->componentFactory->createFormForMethod(
-            $request->getAttribute(ContextConstants::METHOD_NAME) ? : 'Form',
+            BrowserTitle::createAction(
+                $boundedContextId = new BoundedContextId($request->getAttribute(ContextConstants::BOUNDED_CONTEXT_ID)),
+                $request->getAttribute(ContextConstants::METHOD_NAME)
+            ),
             $method,
-            new BoundedContextId($request->getAttribute(ContextConstants::BOUNDED_CONTEXT_ID)),
+            $boundedContextId,
             $context,
             $layout
         );

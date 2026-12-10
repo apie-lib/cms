@@ -4,6 +4,10 @@ services:
       - '@Apie\HtmlBuilders\Interfaces\ComponentRendererInterface'
       - '@Apie\Common\Events\ResponseDispatcher'
 
+  Apie\Cms\Translator\CmsTranslationProvider:
+    tags:
+      - 'apie.translation_collector'
+
   Apie\Cms\RouteDefinitions\CmsRouteDefinitionProvider:
     arguments:
       - '@Apie\Common\ActionDefinitionProvider'

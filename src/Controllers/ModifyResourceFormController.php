@@ -70,7 +70,6 @@ class ModifyResourceFormController
         }
         $layout = $this->layoutPicker->pickLayout($request);
         $component = $this->componentFactory->createFormForResourceModification(
-            'Modify ' . $class->getShortName(),
             $class,
             new BoundedContextId($request->getAttribute(ContextConstants::BOUNDED_CONTEXT_ID)),
             $context,
